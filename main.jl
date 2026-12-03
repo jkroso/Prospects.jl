@@ -485,11 +485,11 @@ deftype((;fields, constructors, curlies, name, super)::NamedTuple, mutable, __mo
   get = foldr(names, init=:(getproperty(t, Field{k}()))) do n, rest
     :(k === $(QuoteNode(n)) ? getproperty(t, Field{$(QuoteNode(n))}()) : $rest)
   end
-  set = foldr(names, init=:(setproperty!(t, Field{k}(), x))) do n, rest
-    :(k === $(QuoteNode(n)) ? setproperty!(t, Field{$(QuoteNode(n))}(), x) : $rest)
-  end
   push!(out.args, :(@inline Base.getproperty(t::$(esc(name)), k::Symbol) = $get))
-  push!(out.args, :(@inline Base.setproperty!(t::$(esc(name)), k::Symbol, x) = $set))
+  # Keep `setproperty!` on `Field{k}()` directly instead of a per-field branch
+  # chain: a branch chain makes inference specialize every `(T, Field{f}, typeof(x))`
+  # combination across all fields of `T` even for static `t.f = x` writes.
+  mutable && push!(out.args, :(@inline Base.setproperty!(t::$(esc(name)), k::Symbol, x) = setproperty!(t, Field{k}(), x)))
   push!(out.args, nothing)
   out
 end
