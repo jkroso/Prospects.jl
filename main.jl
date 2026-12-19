@@ -24,11 +24,6 @@ flat(a::Array) = reshape(a, prod(size(a)))
 flat(a) = a
 
 """
-Lift nested arrays one level
-"""
-Iterators.flatten(a::Vector) = vcat(a...)
-
-"""
 Insert `x` between each value of `itr`
 """
 interleave(itr, x) = take(flatten(zip(itr, repeated(x))), max(0,2length(itr)-1))
