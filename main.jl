@@ -28,12 +28,15 @@ Insert `x` between each value of `itr`
 """
 interleave(itr, x) = take(flatten(zip(itr, repeated(x))), max(0,2length(itr)-1))
 
+"What `get` gives back when a collection has nothing at a key"
+struct Absent end
+
 """
 An unsafe get
 """
 Base.get(a, key) = begin
-  a = get(a, key, Base.secret_table_token)
-  a ≡ Base.secret_table_token && throw(KeyError(key))
+  a = get(a, key, Absent())
+  a isa Absent && throw(KeyError(key))
   return a
 end
 
@@ -52,8 +55,8 @@ If no value is defined it will return default
 """
 get_in(a, path, default) = begin
   for key in path
-    a = get(a, key, Base.secret_table_token)
-    a ≡ Base.secret_table_token && return default
+    a = get(a, key, Absent())
+    a isa Absent && return default
   end
   return a
 end
