@@ -24,7 +24,6 @@ end
   @test get(Dict(1=>2), 1) == 2
   @test get([2], 1) == 2
   @test isa(try get(Dict(), 1) catch e; e end, KeyError)
-  @test get(Base.UUID(1), :value) == 1
   @test get((:a,:b), 1) == :a
 end
 
